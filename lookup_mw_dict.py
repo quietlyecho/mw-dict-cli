@@ -505,7 +505,7 @@ def lookup_mw_collegiate_dict(
 
     for number, entry in numbered_entries:
         # Extract word info, dropping the homograph suffix ("battle:1")
-        headword = entry.get('meta', {}).get('id', word).split(':')[0]
+        headword = entry['meta']['id'].split(':')[0]
         functional_label = entry.get('fl', 'N/A')
 
         # Print header
