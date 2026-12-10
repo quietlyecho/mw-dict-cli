@@ -1,6 +1,6 @@
 [project]
 name = "mw-dict-cli"
-version = "0.3.0"
+version = "0.3.1"
 description = "Look up words in the Merriam-Webster Collegiate Dictionary"
 readme = "README.md"
 license = "MIT"
