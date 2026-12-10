@@ -67,9 +67,9 @@ matches, the available parts of speech for the word are listed.
 
 ============================================================
 
-+-------------+
-| Word: apple |
-+-------------+
++-------+
+| apple |
++-------+
 
 Part of Speech: noun
 

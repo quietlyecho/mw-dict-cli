@@ -471,6 +471,14 @@ def lookup_mw_collegiate_dict(
         warn(f"no definition found for '{word}'")
         return False
 
+    # Count and number entries before any part-of-speech filtering, so a
+    # filtered entry still shows its place among all of the word's entries.
+    total_entries = len(matching_entries)
+    numbered_entries = [
+        (entry.get('hom') or pos, entry)
+        for pos, entry in enumerate(matching_entries, 1)
+    ]
+
     if parts_of_speech:
         available = []
         for entry in matching_entries:
@@ -478,12 +486,12 @@ def lookup_mw_collegiate_dict(
             if label and label not in available:
                 available.append(label)
 
-        matching_entries = [
-            entry for entry in matching_entries
+        numbered_entries = [
+            (number, entry) for number, entry in numbered_entries
             if matches_part_of_speech(entry.get('fl'), parts_of_speech)
         ]
 
-        if not matching_entries:
+        if not numbered_entries:
             warn(
                 f"no {' / '.join(parts_of_speech)} definition found for "
                 f"'{word}'; available parts of speech: "
@@ -495,24 +503,19 @@ def lookup_mw_collegiate_dict(
     divider_lv0 = "=" * 60
     print(f"\n{divider_lv0}\n")
 
-    for idx, entry in enumerate(matching_entries, 1):
-        # Extract word info
-        word_id = entry.get('meta', {}).get('id', word)
+    for number, entry in numbered_entries:
+        # Extract word info, dropping the homograph suffix ("battle:1")
+        headword = entry['meta']['id'].split(':')[0]
         functional_label = entry.get('fl', 'N/A')
 
         # Print header
-        if len(matching_entries) > 1:
-            len_divider = len(f"| Entry {idx}: {word_id} |")
-            divider = "+" + "-" * (len_divider - 2) + "+"
-            print(divider)
-            print(f"| Entry {idx}: {word_id} |")
-            print(divider)
-        else:
-            len_divider = len(f"| Word: {word_id} |")
-            divider = "+" + "-" * (len_divider - 2) + "+"
-            print(divider)
-            print(f"| Word: {word_id} |")
-            print(divider)
+        header = f"| {headword} |"
+        if total_entries > 1:
+            header = f"| {headword} (entry {number} of {total_entries}) |"
+        divider = "+" + "-" * (len(header) - 2) + "+"
+        print(divider)
+        print(header)
+        print(divider)
         print()
         print(f"Part of Speech: {functional_label}")
         print()
