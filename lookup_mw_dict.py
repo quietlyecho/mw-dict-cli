@@ -474,10 +474,10 @@ def lookup_mw_collegiate_dict(
     # Count and number entries before any part-of-speech filtering, so a
     # filtered entry still shows its place among all of the word's entries.
     total_entries = len(matching_entries)
-    entry_numbers = {
-        id(entry): entry.get('hom') or pos
+    numbered_entries = [
+        (entry.get('hom') or pos, entry)
         for pos, entry in enumerate(matching_entries, 1)
-    }
+    ]
 
     if parts_of_speech:
         available = []
@@ -486,12 +486,12 @@ def lookup_mw_collegiate_dict(
             if label and label not in available:
                 available.append(label)
 
-        matching_entries = [
-            entry for entry in matching_entries
+        numbered_entries = [
+            (number, entry) for number, entry in numbered_entries
             if matches_part_of_speech(entry.get('fl'), parts_of_speech)
         ]
 
-        if not matching_entries:
+        if not numbered_entries:
             warn(
                 f"no {' / '.join(parts_of_speech)} definition found for "
                 f"'{word}'; available parts of speech: "
@@ -503,7 +503,7 @@ def lookup_mw_collegiate_dict(
     divider_lv0 = "=" * 60
     print(f"\n{divider_lv0}\n")
 
-    for entry in matching_entries:
+    for number, entry in numbered_entries:
         # Extract word info, dropping the homograph suffix ("battle:1")
         headword = entry.get('meta', {}).get('id', word).split(':')[0]
         functional_label = entry.get('fl', 'N/A')
@@ -511,7 +511,6 @@ def lookup_mw_collegiate_dict(
         # Print header
         header = f"| {headword} |"
         if total_entries > 1:
-            number = entry_numbers[id(entry)]
             header = f"| {headword} (entry {number} of {total_entries}) |"
         divider = "+" + "-" * (len(header) - 2) + "+"
         print(divider)
